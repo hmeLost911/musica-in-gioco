@@ -1,0 +1,45 @@
+ARENA DELLE NOTE – come metterla online con GitHub Pages (gratis)
+
+Cosa c'è in questa cartella
+  index.html            il gioco
+  sw.js                 lo fa funzionare anche senza internet e lo aggiorna da solo
+  manifest.webmanifest  permette di installarlo sul telefono come un'app
+  fonts/  icons/        caratteri e icone
+
+PRIMA VOLTA (circa 10 minuti)
+1. Crea un account gratuito su https://github.com/signup
+2. In alto a destra: "+"  >  "New repository".
+   - Repository name: arena-delle-note
+   - Visibilità: Public (con l'account gratuito GitHub Pages funziona sui progetti pubblici)
+   - Premi "Create repository".
+3. Nella pagina del progetto appena creato, clicca il link "uploading an existing file".
+4. Trascina nella finestra TUTTO il contenuto di questa cartella:
+   index.html, sw.js, manifest.webmanifest, LEGGIMI.txt e le cartelle fonts e icons.
+   (Trascina proprio le cartelle: GitHub le carica con i file dentro.)
+   In fondo premi "Commit changes".
+5. Vai su "Settings" (in alto nel progetto)  >  "Pages" (menu a sinistra).
+   - Sotto "Build and deployment", in "Source" scegli "Deploy from a branch".
+   - In "Branch" scegli "main" e la cartella "/ (root)", poi "Save".
+6. Aspetta 1-2 minuti e ricarica la pagina "Pages": in alto compare l'indirizzo del sito,
+   tipo  https://TUONOME.github.io/arena-delle-note/
+   Quello è il link da mandare a nonni e parenti.
+
+SUL TELEFONO
+- Android (Chrome): apri il link > menu ⋮ > "Installa app" (o "Aggiungi a schermata Home").
+- iPhone (Safari): apri il link > pulsante Condividi > "Aggiungi alla schermata Home".
+Dopo la prima apertura il gioco funziona anche senza internet.
+
+QUANDO ARRIVA UNA NUOVA VERSIONE
+1. Nel progetto su GitHub: "Add file" > "Upload files".
+2. Trascina il nuovo index.html (sostituisce il vecchio) e premi "Commit changes".
+3. In 1-2 minuti il sito è aggiornato. I telefoni prendono la nuova versione la prima volta
+   che aprono il gioco con internet (a volte serve chiuderlo e riaprirlo una volta).
+Stelle, giocatori e canzoni NON si perdono con gli aggiornamenti.
+
+I DATI DEI BAMBINI
+- Restano salvati sul telefono di ciascuno, separati per ogni indirizzo.
+- Il sito GitHub è un indirizzo nuovo: chi giocava con il link di Claude o con l'app Android
+  ritrova il gioco vuoto. Per portare i progressi: nel vecchio indirizzo
+  Giocatori > Copia di sicurezza > Scarica file .txt, poi nel sito nuovo
+  Giocatori > Copia di sicurezza > Apri file .txt > Carica la copia.
+- Il codice del gioco è pubblico su GitHub; i dati dei bambini invece non vanno su internet.
