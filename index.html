@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Impara le note musicali</title>
+<title>Musica in gioco</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7b38">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Arena Note">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Musica in gioco">
 <link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 @font-face{font-family:"Baloo 2";src:url(fonts/Baloo2.ttf);font-weight:400 800;font-display:swap}
@@ -244,7 +244,7 @@ body[data-skin=elfi]::before,body[data-skin=renne]::before,body.xmas::before{con
 <div class="app">
   <div class="head">
     <header class="top">
-      <h1 id="title">Arena delle Note</h1>
+      <h1 id="title">Musica in gioco</h1>
       <div class="inst" id="inst" role="group" aria-label="Strumento"></div>
       <button class="pill pp" id="pBtn" aria-label="Giocatori e stelle"></button>
       <button class="pill" id="optBtn" aria-label="Opzioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h10.2a3 3 0 0 1 5.6 0H20a1 1 0 0 1 0 2h-.2a3 3 0 0 1-5.6 0H4a1 1 0 0 1 0-2Zm0 10h.2a3 3 0 0 1 5.6 0H20a1 1 0 0 1 0 2H9.8a3 3 0 0 1-5.6 0H4a1 1 0 0 1 0-2Z"/></svg><span class="wide-only">Opzioni</span></button>
@@ -348,7 +348,7 @@ function unicornSVG(t,{anim=false,locked=false}={}){
 }
 const lockQ=l=>l?'<text x="50" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">?</text>':'';
 const SKINS={
- trottole:{n:'Trottole',title:'Arena delle Note',chars:TOPS,draw:topSVG,my:'La tua trottola',hit:['Colpo!','Bersaglio!','Super colpo!','Fortissimo!'],won:n=>`Hai conquistato ${n}!`,join:'Ora fa parte della tua squadra.',team:'squadra',mirror:false},
+ trottole:{n:'Trottole',title:'Musica in gioco',chars:TOPS,draw:topSVG,my:'La tua trottola',hit:['Colpo!','Bersaglio!','Super colpo!','Fortissimo!'],won:n=>`Hai conquistato ${n}!`,join:'Ora fa parte della tua squadra.',team:'squadra',mirror:false},
  ninja:{n:'Ninja',title:'Dojo delle Note',chars:NINJAS,draw:ninjaSVG,my:'Il tuo ninja',hit:['Hai!','Colpo ninja!','Veloce come il vento!','Perfetto!'],won:n=>`${n} entra nel tuo clan!`,join:'Ora fa parte del tuo clan.',team:'clan',mirror:false},
  unicorni:{n:'Unicorni',title:'Regno delle Note',chars:UNIS,draw:unicornSVG,my:'Il tuo unicorno',hit:['Magia!','Raggio di stelle!','Incantesimo!','Che brillio!'],won:n=>`${n} è diventato tuo amico!`,join:'Ora vive nel tuo regno.',team:'regno',mirror:true}};
 
@@ -1266,10 +1266,10 @@ function showBackup(arm=false,pending=null){
   $('#bkCopy').onclick=async()=>{out.select();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}
     $('#bkMsg').textContent=ok?'Copiato!':'Seleziona il testo e copialo a mano.'};
   $('#bkBack').onclick=()=>showPlayers();
-  $('#bkFile').onclick=async()=>{const txt=`Arena delle Note – copia di sicurezza del ${today()}\nGiocatori: ${PROFS.map(p=>p.S.name||'Senza nome').join(', ')}\n\nPer recuperare tutto: Giocatori > Copia di sicurezza > Apri file .txt, e scegli questo file.\n${code}\n`;$('#bkMsg').textContent=await saveTextFile(`arena-delle-note-backup-${today()}.txt`,txt)};
-  $('#bkOpen').onclick=()=>openTextFile(t=>{const mm=t.match(/ARENA1:[A-Za-z0-9+/=\s]+/);if(mm){inp.value=mm[0].replace(/\s+/g,'');$('#bkWarn').textContent='File letto: ora tocca “Carica la copia”.'}else $('#bkWarn').textContent='Questo file non contiene una copia di Arena delle Note.'});
+  $('#bkFile').onclick=async()=>{const txt=`Musica in gioco – copia di sicurezza del ${today()}\nGiocatori: ${PROFS.map(p=>p.S.name||'Senza nome').join(', ')}\n\nPer recuperare tutto: Giocatori > Copia di sicurezza > Apri file .txt, e scegli questo file.\n${code}\n`;$('#bkMsg').textContent=await saveTextFile(`arena-delle-note-backup-${today()}.txt`,txt)};
+  $('#bkOpen').onclick=()=>openTextFile(t=>{const mm=t.match(/ARENA1:[A-Za-z0-9+/=\s]+/);if(mm){inp.value=mm[0].replace(/\s+/g,'');$('#bkWarn').textContent='File letto: ora tocca “Carica la copia”.'}else $('#bkWarn').textContent='Questo file non contiene una copia di Musica in gioco.'});
   $('#bkLoad').onclick=()=>{const t=inp.value.trim();let data=null;
-    try{if(!t.startsWith('ARENA1:'))throw 0;data=dec(t.slice(7));if(!Array.isArray(data.profiles)||!data.profiles.length)throw 0}catch(e){$('#bkWarn').textContent='Questo codice non sembra una copia di Arena delle Note.';return}
+    try{if(!t.startsWith('ARENA1:'))throw 0;data=dec(t.slice(7));if(!Array.isArray(data.profiles)||!data.profiles.length)throw 0}catch(e){$('#bkWarn').textContent='Questo codice non sembra una copia di Musica in gioco.';return}
     if(!arm){showBackup(true,t);return}
     PROFS=data.profiles.map(fixProf);PR=PROFS.find(p=>p.id===data.cur)||PROFS[0];S=PR.S;
     if(data.garaSet){G0=Object.assign({sel:[],notes:5,rounds:2,own:true},data.garaSet);store.set('garaSet',G0)}
@@ -1649,7 +1649,7 @@ function compSaveDlg(){
     showEnd(`<div class="chest"><svg viewBox="0 0 100 100" class="rew">${XSTK[s.icon].s}</svg></div><h2>Salvata!</h2><p>“${esc(s.title)}” è nelle tue canzoni. Può diventare anche un puzzle sonoro!</p><div class="row" style="justify-content:center"><button class="btn go" id="cDone">Perfetto</button></div>`);
     yay();$('#cDone').onclick=hideEnd}};
 const songCode=s=>'ARENASONG1:'+enc({v:1,title:s.title,icon:s.icon,notes:s.notes,by:s.by});
-function songText(s){return `Arena delle Note – canzone\nTitolo: ${s.title}\nAutore: ${s.by||'-'}\nNote: ${s.notes.map(([m,b])=>mName(m)+' '+bName(b)).join(', ')}\n\nPer aprirla: Musica > Le mie canzoni > Importa, e scegli questo file (oppure incolla il codice qui sotto).\n${songCode(s)}\n`}
+function songText(s){return `Musica in gioco – canzone\nTitolo: ${s.title}\nAutore: ${s.by||'-'}\nNote: ${s.notes.map(([m,b])=>mName(m)+' '+bName(b)).join(', ')}\n\nPer aprirla: Musica > Le mie canzoni > Importa, e scegli questo file (oppure incolla il codice qui sotto).\n${songCode(s)}\n`}
 function importSong(t){const mm=String(t).match(/ARENASONG1:([A-Za-z0-9+/=\s]+)/);if(!mm)return false;
   try{const o=dec(mm[1]);if(!Array.isArray(o.notes)||!o.notes.length)return false;
     const notes=o.notes.filter(n=>Array.isArray(n)&&(n[0]===null||(n[0]>=36&&n[0]<=96))&&[.5,1,1.5,2,3,4].includes(n[1])).slice(0,96);if(!notes.length)return false;
@@ -1916,7 +1916,7 @@ function showFamily(arm=null,note=''){
   on('fmSync',()=>famSync());
   const copy=async()=>{const t=famLink();try{await navigator.clipboard.writeText(t);showFamily(null,'Link copiato.')}catch(e){prompt('Copia questo link:',t)}};
   on('fmCopy',copy);
-  on('fmShare',async()=>{try{await navigator.share({title:'Arena delle Note · famiglia',text:'Apri questo link per collegare il gioco alla nostra famiglia:',url:famLink()})}catch(e){}});
+  on('fmShare',async()=>{try{await navigator.share({title:'Musica in gioco · famiglia',text:'Apri questo link per collegare il gioco alla nostra famiglia:',url:famLink()})}catch(e){}});
   on('fmOff',()=>{if(arm!=='off'){showFamily('off');return}FAM={code:'',tok:'',rt:'',exp:0,last:0};famSave();showFamily(null,'Dispositivo scollegato. I giocatori restano qui, ma non si aggiornano più.')});
   on('fmQRb',()=>{const box=$('#fmQR');box.innerHTML='<span class="note">Preparo il QR…</span>';
     const draw=()=>{box.innerHTML='';try{new QRCode(box,{text:famLink(),width:180,height:180,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.innerHTML='<span class="note">QR non disponibile: usa il link.</span>'}};

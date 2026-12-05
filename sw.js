@@ -1,5 +1,5 @@
-/* Arena delle Note: funziona anche senza internet e si aggiorna da sola quando la connessione c'è. */
-const CACHE = 'arena-delle-note-v2';
+/* Musica in gioco: funziona anche senza internet e si aggiorna da sola quando la connessione c'è. */
+const CACHE = 'arena-delle-note-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
   'fonts/Baloo2.ttf', 'fonts/Bungee.ttf', 'fonts/PermanentMarker.ttf', 'fonts/Fredoka.ttf',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];

@@ -1,6 +1,6 @@
 {
-  "name": "Arena delle Note",
-  "short_name": "Arena Note",
+  "name": "Musica in gioco",
+  "short_name": "Musica in gioco",
   "description": "Impara a leggere le note giocando: pentagramma, chitarra e pianoforte.",
   "lang": "it",
   "start_url": "./",
