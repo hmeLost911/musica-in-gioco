@@ -99,6 +99,19 @@ background:radial-gradient(ellipse at 50% 60%,var(--ar1) 0 45%,var(--ar2) 70%,va
 .pw:first-child{border-left-width:1.5px}
 .pb{position:absolute;top:0;height:60%;background:#1a1440;border:0;border-radius:0 0 5px 5px;z-index:2;box-shadow:0 3px 0 #000}
 .pw.hi{background:#ffe066}
+.metro{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:460px;margin:0 auto;width:100%}.mpend{width:min(100%,260px);height:auto}
+.mdots{display:flex;gap:12px}.mdot{width:26px;height:26px;border-radius:50%;background:var(--tint);border:3px solid #1a1440;transition:transform .08s}.mdot.lit{background:#ffd23f;transform:scale(1.15)}.mdot.first.lit{background:#ff6b6b}
+.mtxt{text-align:center;line-height:1.3}.mtxt b{font-size:20px}.mtxt small{color:var(--soft);font-weight:700}.mbpm{font:800 40px 'Baloo 2',sans-serif}.mani{display:block;font-size:54px;line-height:1.1}
+.metro .seg{width:100%}.mani~small{display:block}.mrow{width:100%;gap:8px}.mrow input{flex:1}.tlab{font-weight:800;min-width:72px;text-align:center}
+.door{position:relative}.door .g2{position:absolute;top:1px;right:3px;font-size:13px;line-height:1}
+.gpad{display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:center}.gk{flex:1 1 70px;min-height:52px;border:0;border-radius:14px;background:var(--c);font:800 18px 'Baloo 2',sans-serif;color:#1a1440;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+.gk.yes{background:#7ddc95!important;color:#1a1440!important}.gk.no{animation:shake .4s}
+.drum{width:100%;min-height:120px;border:0;border-radius:24px;background:radial-gradient(circle at 50% 40%,#ffd8a8,#ff922b);font-size:64px;box-shadow:0 6px 0 rgba(0,0,0,.2);touch-action:manipulation;cursor:pointer}.drum.hit{animation:dhit .15s}
+@keyframes dhit{50%{transform:scale(.95)}}
+.lvl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.lvb{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;padding:10px 8px;border:3px solid rgba(0,0,0,.12);border-radius:16px;background:var(--tint,#fff);font:inherit;color:inherit;cursor:pointer}
+.lvb.sel{border-color:#ff7b38;background:#fff3e6}.lvi{font-size:32px;line-height:1.2}.lvb small{font-weight:800;color:var(--soft)}.lvd{font-size:12.5px;font-weight:600;opacity:.85;line-height:1.3}
+#msg{cursor:pointer}
 .pk.col .pw{isolation:isolate}.pk.col .pw::after{content:'';position:absolute;left:2px;right:2px;bottom:2px;height:19%;border-radius:0 0 6px 6px;background:var(--kc);z-index:-1}
 .pk.col .pw.hi{background:var(--kc)}.pw.ksc{background:#fff3b0}.pk.col .pw.ksc{background:color-mix(in srgb,var(--kc) 42%,#fff)}.pb.ksc{background:#6d5fd0}
 .pb.ktn{box-shadow:inset 0 0 0 4px #ff3b3b}.pw.ktn{outline:4px solid #ff3b3b;outline-offset:-4px}.pk.col .pw.ksc.hi,.pw.ksc.hi{background:var(--kc,#ffe066)}.pb.ksc.hi{background:#ff8c1a}.pb.hi{background:#ff8c1a}.pw.ok{background:#7ddc95}.pb.ok{background:#18a957}.pw.no{background:#ff8a8a}.pb.no{background:#ff3b3b}
@@ -562,7 +575,7 @@ function miniStaff(d,cl,col,acc=0,cap8=false){
   const n=noteSVG(d,112,{acc,color:col,cl,ink:'#1a1440',hh:215});
   return `<svg viewBox="0 8 150 192">${h}<g fill="#1a1440">${CLEF[cl].replace('translate(8 ','translate(2 ').replace('translate(10 ','translate(4 ')}</g>${cap8?'<text x="30" y="196" text-anchor="middle" font-size="15" font-weight="800" fill="#1a1440">8</text>':''}${n}</svg>`;
 }
-function say(t,anim){msg.textContent=t;ava.classList.remove('hop','sad');if(anim)requestAnimationFrame(()=>ava.classList.add(anim))}
+function say(t,anim){msg.textContent=t;speak(t);ava.classList.remove('hop','sad');if(anim)requestAnimationFrame(()=>ava.classList.add(anim))}
 
 /* ================= manico ================= */
 const CW=520/6;
@@ -720,16 +733,16 @@ function startLearn(){
     return;
   }
   if(isG()){draw(()=>'');gNeck([]);say(`${hi}Tocca il manico: ti dico che nota è e dove si scrive. I tasti ti mostrano dove sono le note.`);
-    actBar([['opens','Corde a vuoto'],['gmap','Mappa'],['gscale','Scale']]);
+    actBar([['opens','Corde a vuoto'],...(GIFTOK('scale')?[['gmap','Mappa'],['gscale','Scale']]:[])]);
     ACT.gmap=()=>neckMap(true);ACT.gscale=()=>scalePicker(guitarScale);
     ACT.opens=()=>{seqT.forEach(clearTimeout);seqT=[];NL=0;say('Mi, La, Re, Sol, Si, Mi: dalla corda più grossa alla più sottile.','hop');
       [5,4,3,2,1,0].forEach((si,i)=>seqT.push(setTimeout(()=>{const p=POSID[si+'-0'],s=spell(p,1);pluck(p.m);gNeck([nameMark(p,{cls:'popn'})]);draw(()=>itSVG(s,NX(),{label:nm(s)}))},300+i*700)))};
     return}
   if(isP()){const r=pianoLearnRange();drawKb({},true,r);draw(()=>'');
     say(`${hi}Tocca un tasto del pianoforte: ti mostro dove si scrive la nota. Il pallino rosso è il Do centrale.`);
-    actBar([['cs','Trova i Do'],['cscale','Scale']]);
+    actBar([['cs','Trova i Do'],['cscale',GIFTOK('scale')?'Scale':'Scala di Do']]);
     ACT.cs=()=>{const mk={};for(let m=kbR[0];m<=kbR[1];m++)if(m%12===0)mk[m]='hi';drawKb(mk,true);say('Il Do è il tasto bianco subito a sinistra dei due tasti neri!','hop')};
-    ACT.cscale=()=>scalePicker(pianoScale);
+    ACT.cscale=()=>GIFTOK('scale')?scalePicker(pianoScale):pianoScale(KSCALES[0]);
     return}
   drawTrail();say(`${hi}Tocca un tasto o il pentagramma: guarda dove va la nota!`);
   const bt=BOT[clef],scl=clef==='sol'?28:21;
@@ -1104,7 +1117,9 @@ const segH=(attr,opts,val)=>`<div class="seg">${opts.map(([v,l])=>`<button data-
 function renderSheet(top){
   const sh=$('#sheet'),y=top?0:sh.scrollTop,pen=D.inst==='chitarra'&&D.gex==='penta',SKd=SKINS[D.skin];
   let h=`<header><h2>Opzioni</h2><p>Valgono per Impara, Battaglia, Sfida e Memory.</p></header>`;
-  h+=`<section><h3>Giocatore</h3><input class="field" id="pname" maxlength="20" autocomplete="off" placeholder="Scrivi il tuo nome" aria-label="Nome del giocatore"></section>`;
+  h+=`<section><h3>Giocatore</h3><input class="field" id="pname" maxlength="20" autocomplete="off" placeholder="Scrivi il tuo nome" aria-label="Nome del giocatore">
+    <div class="sub" style="margin-top:8px">Livello</div>${segH('lv',LV.map((l,i)=>[i,`${l.ic} ${l.n}<br><small>${l.age}</small>`]),D.lv)}<p class="note">${D.lv!=null?LV[D.lv].d+' Cambiando livello imposto note, colori e tempi adatti.':'Scegli un livello: imposto note, colori e tempi adatti.'}</p>
+    <div class="toggles" style="margin-top:6px">${tg('tVoice','Leggi ad alta voce i messaggi (per chi non sa ancora leggere). Tocca il fumetto per riascoltare',!!D.voice)}</div></section>`;
   h+=`<section><h3>Tema</h3><div class="skins">${Object.entries(SKINS).map(([k,v])=>{const lk=v.xmas&&!PR.adv.skins.includes(k);return `<button class="member ${D.skin===k?'sel':''}" data-skin="${k}" ${lk?'disabled':''}><svg viewBox="0 0 100 100">${v.draw(v.chars[0],{locked:lk})}</svg>${v.n}${lk?'<span class="req">Calendario dell’Avvento</span>':''}</button>`}).join('')}</div></section>`;
   const arn=['base',...PR.adv.arenas];h+=`<section><h3>Arena delle battaglie</h3><div class="skins arenas">${Object.keys(ARENAS).map(k=>{const ok=arn.includes(k);return `<button class="member ${(D.arena||'base')===k?'sel':''}" data-arena="${k}" ${ok?'':'disabled'}><span class="sw" style="background:${ok?(ARENAS[k].bg||'radial-gradient(ellipse,#fff6e6,#ffb070)'):'#b9b3cf'}"></span>${ok?ARENAS[k].n:'???'}${ok?'':'<span class="req">Calendario dell’Avvento</span>'}</button>`}).join('')}</div></section>`;
   h+=`<section><h3>${ICON[D.inst]} ${INAME[D.inst]}</h3>${segH('inst',[['pent','Solo lettura'],['chitarra','Chitarra'],['piano','Pianoforte']],D.inst)}<p class="note">Puoi cambiare strumento anche con le icone in alto.</p></section>`;
@@ -1140,7 +1155,7 @@ function renderSheet(top){
     }
   }
   h+=`<section><h3>Memory</h3>${segH('ml',Object.entries(MLV).map(([k,v])=>[k,v.n]),D.mem)}<p class="note">${MLV[D.mem].d}</p>
-    ${D.inst==='chitarra'?`<div class="sub">Che cosa abbinare</div>${segH('gm',[['note','Note e manico'],['accordi','Accordi e nomi'],['barre','Accordi con barré']],D.gmem)}${D.gmem==='barre'?'<p class="note">Accordi più difficili: il dito indice preme tutte le corde sullo stesso tasto (barré). Sotto ogni carta c’è il tasto da cui parte.</p>':''}`:''}
+    ${D.inst==='chitarra'?`<div class="sub">Che cosa abbinare</div>${segH('gm',[['note','Note e manico'],['accordi','Accordi e nomi'],...(lvOf(D)>=3&&GIFTOK('barre')||D.gmem==='barre'?[['barre','Accordi con barré']]:[])],D.gmem)}${D.gmem==='barre'?'<p class="note">Accordi più difficili: il dito indice preme tutte le corde sullo stesso tasto (barré). Sotto ogni carta c’è il tasto da cui parte.</p>':''}`:''}
     ${D.inst==='piano'?`<div class="sub">Che cosa abbinare</div>${segH('pm',[['note','Note e tasti'],['accordi','Accordi e nomi']],D.pmem)}<p class="note">Con “Note e tasti” le note della mano destra sono in chiave di Sol, quelle della sinistra in chiave di Fa.</p>`:''}</section>`;
   const stp=(o,key,label,mn,mx,inc,u)=>`<div class="stp"><span>${label}</span><button data-sp="${o}.${key}" data-dv="${-inc}" data-mn="${mn}" data-mx="${mx}" aria-label="Meno">−</button><b>${u[0]==='+'?'+'+D[o][key]+u.slice(1):D[o][key]+u}</b><button data-sp="${o}.${key}" data-dv="${inc}" data-mn="${mn}" data-mx="${mx}" aria-label="Più">+</button></div>`;
   const modeSeg=o=>segH('md',['fisso','variabile','progressivo'].map(m=>[o+'.'+m,cap(m)]),o+'.'+D[o].mode);
@@ -1193,7 +1208,7 @@ function renderSheet(top){
   on('[data-q]',b=>{const q=b.dataset.q;D.gsel=vis().filter(p=>q==='all'||(q==='p1'&&p.f<=3)||(q==='open'&&p.f===0)).map(p=>p.id)});
   const ne=$('#neckEd');if(ne)ne.addEventListener('pointerdown',e=>{const r=posAt(ne,e,0);if(!r||!r.p||!vis().includes(r.p))return;ctx();const sel=new Set(D.gsel);
     if(sel.has(r.p.id))sel.delete(r.p.id);else{sel.add(r.p.id);pluck(r.p.m)}D.gsel=NECK0.filter(p=>sel.has(p.id)).map(p=>p.id);renderSheet()});
-  on('#tCol',()=>D.colors=!D.colors);on('#tMix',()=>D.mix=!D.mix);on('#tSmall',()=>D.small=!D.small);on('#tSnd',()=>D.muted=!D.muted);on('#tGuide',()=>D.pguide=!D.pguide);
+  on('#tCol',()=>D.colors=!D.colors);on('#tVoice',()=>{D.voice=!D.voice;if(D.voice)speak('Leggo ad alta voce!',true)});on('[data-lv]',b=>applyLevel(D,+b.dataset.lv));on('#tMix',()=>D.mix=!D.mix);on('#tSmall',()=>D.small=!D.small);on('#tSnd',()=>D.muted=!D.muted);on('#tGuide',()=>D.pguide=!D.pguide);
   const vr=$('#vol');if(vr){vr.oninput=()=>setVol(+vr.value);vr.onchange=()=>{ctx();tone(523.25,.35,'triangle',.25)}}
   on('[data-vol]',b=>{setVol(+b.dataset.vol);ctx();tone(523.25,.35,'triangle',.25)});
   on('[data-md]',b=>{const [o,m]=b.dataset.md.split('.');D[o].mode=m});
@@ -1235,21 +1250,22 @@ function drawPlayerPill(){const b=$('#pBtn');if(!b)return;
   b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${charSVG(CH())}</svg><span class="wide-only pn">${esc(S.name||'Giocatore')}</span><span class="st">★</span><span id="total">${total}</span>`;
   b.title=`${S.name||'Giocatore'} · stelle con: ${INAME[S.inst]} · tocca per cambiare giocatore`}
 function addProfile(name){const p=fixProf({id:'p'+Date.now()+Math.floor(Math.random()*1000),S:Object.assign(clone(DEF),{name,skin:S.skin,inst:S.inst})});PROFS.push(p);saveProfiles();return p}
-function switchProfile(id){saveStats();const p=PROFS.find(x=>x.id===id);if(!p)return;PR=p;S=PR.S;loadStats();saveProfiles();applySkin();setMode(mode);say(`Ciao ${S.name||'giocatore'}! Ora tocca a te.`,'hop')}
+function switchProfile(id){saveStats();const p=PROFS.find(x=>x.id===id);if(!p)return;PR=p;S=PR.S;loadStats();saveProfiles();applySkin();setMode(mode);say(`Ciao ${S.name||'giocatore'}! Ora tocca a te.`,'hop');if(S.lv==null)showLevelPick(PR)}
 function showPlayers(arm=null){
   if(garaOn){say('Finite prima la gara!','sad');return}
   saveStats();
   const rows=PROFS.map(p=>{const me=p===PR;
     return `<div class="prow ${me?'me':''}"><svg viewBox="0 0 100 100">${profAva(p,p.S.inst)}</svg><div class="pinfo"><b>${esc(pName(p))}</b><div class="pst">${INSTS.map(k=>`<span class="ps" title="${INAME[k]}">${ICON[k]}★ ${p.sc[k].total}</span>`).join('')}</div></div>
-    ${me?'<span class="tagme">In gioco</span>':`<button class="btn" data-pp="${p.id}">Gioca</button>`}${PROFS.length>1?`<button class="btn" data-pd="${p.id}" aria-label="Elimina ${esc(pName(p))}">${arm===p.id?'Elimino?':'✕'}</button>`:''}</div>`}).join('');
+    <button class="btn" data-plv="${p.id}" title="Livello: ${p.S.lv!=null?LV[p.S.lv].n:'da scegliere'}">${p.S.lv!=null?LV[p.S.lv].ic:'❓'}</button>${me?'<span class="tagme">In gioco</span>':`<button class="btn" data-pp="${p.id}">Gioca</button>`}${PROFS.length>1?`<button class="btn" data-pd="${p.id}" aria-label="Elimina ${esc(pName(p))}">${arm===p.id?'Elimino?':'✕'}</button>`:''}</div>`}).join('');
   showEnd(`<h2>Giocatori</h2><p class="note" style="margin:0 0 10px">Ognuno ha nome, tema, opzioni e punteggi suoi, separati per strumento.</p>${rows}
    ${PROFS.length<12?`<div class="row" style="margin:10px 0"><input class="field" id="npName" maxlength="20" autocomplete="off" placeholder="Nome del nuovo giocatore" style="flex:1"><button class="btn" id="npAdd">Aggiungi</button></div>`:''}
    <div class="row" style="justify-content:center"><button class="btn go" id="toGara">Gara a turni</button><button class="btn" id="toBk">Copia di sicurezza</button><button class="btn" id="toFam">Famiglia</button><button class="btn" id="plClose">Chiudi</button></div>`,'plist');
   document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{hideEnd();switchProfile(b.dataset.pp)});
+  document.querySelectorAll('[data-plv]').forEach(b=>b.onclick=()=>{const p=PROFS.find(x=>x.id===b.dataset.plv);if(p)showLevelPick(p,()=>showPlayers())});
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{const id=b.dataset.pd;if(arm!==id){showPlayers(id);return}
     famDelAdd(id);PROFS.splice(PROFS.findIndex(p=>p.id===id),1);G0.sel=G0.sel.filter(x=>x!==id);store.set('garaSet',G0);
     if(PR.id===id){PR=PROFS[0];S=PR.S;loadStats();applySkin();setMode(mode)}saveProfiles();showPlayers()});
-  const ni=$('#npName');if(ni){const add=()=>{const v=ni.value.trim().slice(0,20);if(!v)return;addProfile(v);showPlayers()};$('#npAdd').onclick=add;ni.onkeydown=e=>{if(e.key==='Enter')add()}}
+  const ni=$('#npName');if(ni){const add=()=>{const v=ni.value.trim().slice(0,20);if(!v)return;const np=addProfile(v);showLevelPick(np,()=>showPlayers())};$('#npAdd').onclick=add;ni.onkeydown=e=>{if(e.key==='Enter')add()}}
   $('#toGara').onclick=()=>{hideEnd();setMode('gara')};$('#plClose').onclick=hideEnd;$('#toBk').onclick=()=>showBackup();$('#toFam').onclick=()=>showFamily();
 }
 
@@ -1424,7 +1440,7 @@ function avCalendar(){
   const head=T===0?`Il calendario si apre il <b>1° dicembre</b>: domani! Oggi puoi fare la missione di prova.`:T===25?'Il Natale è arrivato! Puoi ancora aprire le caselle che hai saltato, fino al 6 gennaio.':T<0?'Il calendario torna a dicembre.':`Oggi è il <b>${T} dicembre</b>. Completa la missione del giorno per aprire la casella!`;
   const cell=d=>{const done=A.done[d],open=T>=d&&T>0,today=d===T;
     return `<button class="door ${done?'done':open?(today?'today':'late'):'locked'}" data-d="${d}" ${open||done?'':'disabled'} aria-label="Casella ${d}${done?', aperta':open?'':', chiusa'}">
-     ${done?`<svg viewBox="0 0 100 100">${rewIcon(REW[d])}</svg>`:`<b>${d}</b>`}${!done&&open&&!today?'<i>recupera</i>':''}</button>`};
+     ${done?`<svg viewBox="0 0 100 100">${rewIcon(REW[d])}</svg>`:`<b>${d}</b>`}${REW2[d]&&!done?'<span class="g2" title="Regalo in più">🎁</span>':''}${!done&&open&&!today?'<i>recupera</i>':''}</button>`};
   el.innerHTML=`<h3>Calendario dell’Avvento</h3><p class="note">${head}</p><div class="doors">${[...Array(24)].map((_,i)=>cell(i+1)).join('')}</div>`;
   const n=doneCount(),nx=[6,12,18,24].find(x=>x>n);
   bar.innerHTML=`<span>Caselle aperte: <b>${n} di 24</b>${nx?` · regalo per ${SK().chars[A.comp.i].n} a ${nx}`:''}</span>${T===0||T>0?'<button class="btn go" data-act="avTrial">Missione di prova</button>':''}`;
@@ -1463,14 +1479,14 @@ function avFinish(){const d=AV.day,A=ADV();
     showEnd(`<svg class="hero" viewBox="0 0 100 100">${santaSVG({},{anim:true})}</svg><h2>Prova superata!</h2><p>Bravissimo! Dal 1° dicembre ogni casella nasconde una sorpresa per te e per il tuo compagno.</p><div class="row" style="justify-content:center"><button class="btn go" id="avOk">Al calendario</button></div>`);
     $('#avOk').onclick=()=>{hideEnd();avCalendar()};return}
   const before=doneCount();
-  if(!A.done[d]){A.done[d]=true;applyRew(REW[d]);addStars(3)}
+  if(!A.done[d]){A.done[d]=true;applyRew(REW[d]);if(REW2[d])giveGift(REW2[d]);addStars(3)}
   showReward(d,true,before);
 }
 function showReward(d,fresh,before){
   const r=REW[d],[t,txt]=rewText(r),n=doneCount(),gift=fresh&&[6,12,18,24].find(x=>before<x&&n>=x);
   const giftTxt=gift?`<div class="tip"><b>Regalo per ${SK().chars[ADV().comp.i].n}!</b>${{6:'Una sciarpa di Natale.',12:'Un campanellino d’oro.',18:'Una stella sul cappello.',24:'Un’aura d’oro: è il compagno più bello del Polo Nord!'}[gift]}</div>`:'';
   const reveal=()=>{if(fresh){yay();confetti()}
-    showEnd(`<div class="chest"><svg viewBox="0 0 100 100" class="rew">${rewIcon(r)}</svg></div><h2>${t}</h2><p>${txt}${fresh?' +3 stelle per la missione!':''}</p>${giftTxt}
+    showEnd(`<div class="chest"><svg viewBox="0 0 100 100" class="rew">${rewIcon(r)}</svg></div><h2>${t}</h2><p>${txt}${fresh?' +3 stelle per la missione!':''}</p>${REW2[d]?giftHTML(REW2[d]):''}${giftTxt}
      <div class="row" style="justify-content:center">${r.t==='song'?'<button class="btn" id="rwPlay">Ascolta</button>':''}${r.t==='feat'?'<button class="btn" id="rwFeat">Prova subito</button>':''}${r.t==='skin'||r.t==='santa'?'<button class="btn" id="rwUse">Gioca in questo mondo</button>':''}${r.t==='arena'?'<button class="btn" id="rwUse">Usa questa arena</button>':''}<button class="btn go" id="rwOk">Al calendario</button></div>`);
     $('#rwOk').onclick=()=>{hideEnd();avCalendar()};
     const pl=$('#rwPlay');if(pl)pl.onclick=()=>{hideEnd();openSong(r.k)};
@@ -1581,7 +1597,7 @@ const bName=b=>b>=4?'semibreve':b>=3?'minima puntata':b>=2?'minima':b>=1.5?'semi
 /* ================= MUSICA: scheda con canzoni, puzzle, compositore ================= */
 let musView='hub';
 const FEAT=()=>PR.adv.feat||(PR.adv.feat={});
-const musVisible=()=>advSeason()||FEAT().puzzle||FEAT().comp||(PR.adv.songs||[]).length>0;
+const musVisible=()=>true;
 function allSongs(){
   const out=Object.entries(SONGS).filter(([k])=>PR.adv.songs.includes(k)||FEAT().puzzle).map(([k,v])=>({k,n:v.n,m:v.m,meter:v.meter,pick:v.pick||0,by:''}));
   PROFS.forEach(p=>(p.songs||[]).forEach(s=>{if(s.notes.filter(n=>n[0]!=null).length>=6)out.push({k:'u:'+p.id+':'+s.id,n:s.title,m:s.notes,meter:4,pick:0,by:p.S.name||''})}));
@@ -1590,7 +1606,7 @@ function allSongs(){
 function musHub(){
   musView='hub';prepare('musica');const F=FEAT(),A=PR.adv,el=$('#mus');
   const card=(on,title,sub,act,day,icon)=>`<button class="mcardx ${on?'':'off'}" ${on?`data-act="${act}"`:'disabled'}><svg viewBox="0 0 100 100">${icon}</svg><span><b>${title}</b><small>${on?sub:`Si sblocca il ${day} dicembre nel Calendario dell’Avvento`}</small></span></button>`;
-  el.innerHTML=`<h3>Musica</h3><p class="note">Giochi con le canzoni. Quello che sblocchi resta tuo anche dopo Natale.</p><div class="mhub">
+  el.innerHTML=`${gymCards()}<h3 style="margin-top:16px">Canzoni</h3><p class="note">Giochi con le canzoni. Quello che sblocchi resta tuo anche dopo Natale.</p><div class="mhub">
    ${card(F.puzzle,'Puzzle sonoro','Rimetti in ordine i pezzi di una canzone','pzSetup',5,'<rect x="14" y="14" width="34" height="34" rx="6" fill="#ff6b6b"/><rect x="52" y="14" width="34" height="34" rx="6" fill="#66d9e8"/><rect x="14" y="52" width="34" height="34" rx="6" fill="#ffe066"/><rect x="52" y="52" width="34" height="34" rx="6" fill="#69db7c"/><path d="M27 22 V40 M27 22 H36" stroke="#1a1440" stroke-width="4"/><circle cx="24" cy="40" r="4" fill="#1a1440"/>')}
    ${card(F.comp,'Compositore','Scrivi e suona la tua canzone di Natale','compOpen',14,'<rect x="10" y="56" width="80" height="32" rx="4" fill="#fff" stroke="#1a1440" stroke-width="3"/><path d="M26 56 V76 M42 56 V76 M58 56 V76 M74 56 V76" stroke="#1a1440" stroke-width="6"/><path d="M40 12 H70 V20 H48 V44 A8 8 0 1 1 40 38Z" fill="#e63946"/>')}
    ${card(A.songs.length>0,'Canzoni di Natale','Ascolta e guarda le note','songList',4,'<path d="M38 18 H74 V28 H48 V68 A10 10 0 1 1 38 62Z" fill="#2d9a4e"/>')}
@@ -1608,7 +1624,7 @@ function openSong(k){
   ACT.sgPlay=()=>{ctx();playMel(sg.m,{bpm:k==='astro'?84:108,withBells:k==='jingle',onNote:i=>scoreWindow(sg.m,meter,pick,i,true),onEnd:()=>{scoreWindow(sg.m,meter,pick,-1,true);say('Che bella! Vuoi riascoltarla?')}})};
   ACT.sgPlay();
 }
-ACT.musBack=()=>{stopMel();musHub()};
+ACT.musBack=()=>{stopMel();if(GY&&GY.key)document.removeEventListener('keydown',GY.key);GY=null;musHub()};
 
 /* ---------- COMPOSITORE ---------- */
 let CMP={notes:[],dur:1,id:null,title:'',icon:'regalo',bells:true,rest:false};
@@ -1625,14 +1641,14 @@ function compDraw(hl=-1){
 }
 function compBar(){
   bar.innerHTML=`<span class="row durs">${DURS.map(([b,n])=>`<button class="btn dur ${!CMP.rest&&CMP.dur===b?'on':''}" data-act="cd${b}" title="${n}" aria-label="${n}">${durIcon(b)}</button>`).join('')}<button class="btn dur" data-act="cRest" title="aggiungi una pausa" aria-label="aggiungi una pausa">${durIcon(CMP.dur,true)}</button></span>
-   <span class="row"><button class="btn" data-act="cUndo">Cancella</button><button class="btn ${CMP.acc?'on':''}" data-act="cAcc">Accordi</button><button class="btn go" data-act="cPlay">${CMP.playing?'Stop':'Ascolta'}</button><button class="btn" data-act="cMenu">Canzone</button></span>`;
+   <span class="row"><button class="btn" data-act="cUndo">Cancella</button>${GIFTOK('accordi')?`<button class="btn ${CMP.acc?'on':''}" data-act="cAcc">Accordi</button>`:''}${GIFTOK('metro')?`<button class="btn" data-act="cTempo" title="Velocità">${mTerm(CMP.bpm||104)[3]} ${mTerm(CMP.bpm||104)[1]}</button>`:''}<button class="btn go" data-act="cPlay">${CMP.playing?'Stop':'Ascolta'}</button><button class="btn" data-act="cMenu">Canzone</button></span>`;
 }
 DURS.forEach(([b])=>{ACT['cd'+b]=()=>{CMP.dur=b;CMP.rest=false;compBar();say(`Durata: ${bName(b)}.`)}});
 ACT.cRest=()=>{if(CMP.notes.length>=96)return;CMP.notes.push([null,CMP.dur]);compDraw();compBar();say(`Pausa (${bName(CMP.dur)}): un momento di silenzio.`)};
 ACT.cUndo=()=>{CMP.notes.pop();compDraw();say(CMP.notes.length?'Ultima nota cancellata.':'Il foglio è vuoto.')};
 ACT.cPlay=()=>{ctx();if(CMP.playing){stopMel();CMP.playing=false;compBar();compDraw();return}
   if(!CMP.notes.length){say('Prima scrivi qualche nota!','sad');return}
-  CMP.playing=true;compBar();playMel(CMP.notes,{bpm:104,withBells:CMP.bells,onNote:i=>compDraw(i),onEnd:()=>{CMP.playing=false;compBar();compDraw();say('Bellissima! Vuoi salvarla?')}});if(CMP.acc)accSchedule(CMP.notes,104,melBus)};
+  CMP.playing=true;compBar();playMel(CMP.notes,{bpm:CMP.bpm||104,withBells:CMP.bells,onNote:i=>compDraw(i),onEnd:()=>{CMP.playing=false;compBar();compDraw();say('Bellissima! Vuoi salvarla?')}});if(CMP.acc&&GIFTOK('accordi'))accSchedule(CMP.notes,CMP.bpm||104,melBus)};
 ACT.cAcc=()=>{CMP.acc=!CMP.acc;compBar();compDraw();if(!CMP.acc){say('Accordi spenti: suona solo la melodia.');return}
   if(!CMP.notes.length){say('Accordi accesi! Scrivi la melodia: sopra ogni battuta comparirà l’accordo giusto.','hop');return}
   const H=harmonize(CMP.notes);say(`Accordi accesi! La canzone è in ${H.key.n}: ${[...new Set(H.chords.map(c=>c.name))].join(', ')}. Premi “Ascolta”!`,'hop')};
@@ -1653,7 +1669,7 @@ function compSaveDlg(){
   document.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{CMP.icon=b.dataset.ic;CMP.title=ti.value;compSaveDlg()});
   $('#cBack').onclick=()=>ACT.cMenu();
   $('#cOk').onclick=()=>{CMP.title=ti.value.trim().slice(0,30)||'La mia canzone';PR.songs=PR.songs||[];
-    const s={id:CMP.id||('s'+Date.now()),title:CMP.title,icon:CMP.icon,notes:CMP.notes.slice(),by:S.name||'',at:Date.now(),acc:!!CMP.acc};
+    const s={id:CMP.id||('s'+Date.now()),title:CMP.title,icon:CMP.icon,notes:CMP.notes.slice(),by:S.name||'',at:Date.now(),acc:!!CMP.acc,bpm:CMP.bpm||104};
     const i=PR.songs.findIndex(x=>x.id===s.id);if(i>=0)PR.songs[i]=s;else{if(PR.songs.length>=40)PR.songs.shift();PR.songs.push(s)}CMP.id=s.id;saveProfiles();
     showEnd(`<div class="chest"><svg viewBox="0 0 100 100" class="rew">${XSTK[s.icon].s}</svg></div><h2>Salvata!</h2><p>“${esc(s.title)}” è nelle tue canzoni. Può diventare anche un puzzle sonoro!</p><div class="row" style="justify-content:center"><button class="btn go" id="cDone">Perfetto</button></div>`);
     yay();$('#cDone').onclick=hideEnd}};
@@ -1675,7 +1691,7 @@ function mySongs(arm=null,msgTxt=''){
    <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" id="sImp">Importa il codice</button><button class="btn go" id="sClose">Chiudi</button></div>`,'plist');
   const find=id=>L.find(x=>x.id===id);
   document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ctx();const s=find(b.dataset.sp);playMel(s.notes,{bpm:104,withBells:true})});
-  document.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{const s=find(b.dataset.so);CMP={notes:s.notes.slice(),dur:1,id:s.id,title:s.title,icon:s.icon,bells:true,rest:false,acc:!!s.acc};hideEnd();compOpen(true)});
+  document.querySelectorAll('[data-so]').forEach(b=>b.onclick=()=>{const s=find(b.dataset.so);CMP={notes:s.notes.slice(),dur:1,id:s.id,title:s.title,icon:s.icon,bells:true,rest:false,acc:!!s.acc,bpm:s.bpm||104};hideEnd();compOpen(true)});
   document.querySelectorAll('[data-sx]').forEach(b=>b.onclick=async()=>{const s=find(b.dataset.sx);const r=await saveTextFile(`canzone-${safeName(s.title)}.txt`,songText(s));$('#sWarn').textContent=r});
   document.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const id=b.dataset.sd;if(arm!==id){mySongs(id);return}(PR.sdel=PR.sdel||[]).push(id);PR.songs=L.filter(x=>x.id!==id);saveProfiles();mySongs()});
   $('#sImpF').onclick=()=>openTextFile(t=>{mySongs(null,importSong(t)?'Canzone importata!':'Questo file non contiene una canzone.')});
@@ -1762,6 +1778,222 @@ function pzWin(){
     $('#pzAgain').onclick=()=>{hideEnd();ACT.pzGo()};$('#pzBack').onclick=()=>{hideEnd();musHub()}},Math.min(4000,t*1000));
 }
 
+/* ================= LIVELLI DEL GIOCATORE ================= */
+const LV=[
+ {n:'Piccoli esploratori',age:'4–5 anni',ic:'🐣',d:'Non legge ancora: le frasi vengono lette ad alta voce, note colorate, poche note e tanto tempo.'},
+ {n:'Primi passi',age:'6–7 anni',ic:'🌱',d:'Sta imparando a leggere: frasi lette anche ad alta voce, note naturali in chiave di Sol, tempi lunghi.'},
+ {n:'Giovani musicisti',age:'8–10 anni',ic:'🎵',d:'Legge da solo: tutto il pentagramma, crome, intervalli e prime tonalità.'},
+ {n:'Esperti',age:'11 anni e adulti',ic:'🏆',d:'Tutto: ritmi puntati, letture lunghe, accordi con barré, tonalità fino a 3 alterazioni.'}];
+const lvOf=s=>s&&s.lv>=0&&s.lv<=3?s.lv:1;
+const LVc=()=>lvOf(S);
+function applyLevel(s,lv){
+  s.lv=lv;Object.assign(s,clone([{level:0,semi:'no',small:true,colors:true,voice:true,mem:'facile',pHand:'destra'},{level:1,semi:'no',small:true,colors:true,voice:true,mem:'facile'},
+    {level:2,small:false,voice:false,mem:'medio'},{level:2,small:false,voice:false,mem:'medio'}][lv]));
+  if(lv<3&&s.gmem==='barre')s.gmem='accordi';s.battle=Object.assign({},s.battle,{mode:'fisso',fixed:[5,6,7,8][lv]});
+}
+function speak(t,force){try{if(!('speechSynthesis' in window)||S.muted||(!force&&!S.voice))return;speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(String(t).replace(/♯/g,' diesis').replace(/♭/g,' bemolle').replace(/[“”«»⭐]/g,''));u.lang='it-IT';u.rate=.95;
+  const v=speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function showLevelPick(p,cb,intro=''){
+  showEnd(`<h2>${p.S.name?esc(p.S.name)+': che':'Che'} livello?</h2><p class="note" style="margin:0 0 8px">${intro||'Scegli l’età o l’esperienza: ti propongo giochi, difficoltà e istruzioni adatti.'}</p>
+   <div class="lvl">${LV.map((l,i)=>`<button class="lvb ${p.S.lv===i?'sel':''}" data-lvp="${i}"><span class="lvi">${l.ic}</span><b>${l.n}</b><small>${l.age}</small><span class="lvd">${l.d}</span></button>`).join('')}</div>
+   <p class="note" style="margin-top:8px">Imposto le opzioni adatte (note, colori, tempi, lettura ad alta voce). Si possono sempre cambiare in Opzioni.</p>`);
+  document.querySelectorAll('[data-lvp]').forEach(b=>b.onclick=()=>{applyLevel(p.S,+b.dataset.lvp);if(p===PR)S=PR.S;saveProfiles();hideEnd();
+    if(p===PR){applySkin();setMode(mode);say(`${LV[S.lv].n}: pronti a giocare!`,'hop')}if(cb)cb()});
+}
+
+/* --- regali in più del calendario (dall'11 dicembre); dal 7 gennaio 2027 tutto aperto per tutti --- */
+const REW2={11:'ritmo',13:'riga',15:'scale',16:'metro',18:'int',20:'accordi',22:'ton',23:'barre'};
+const GIFTS={ritmo:{n:'Batti il ritmo',t:'Un tamburo tutto tuo: ascolta il ritmo e battilo a tempo. Lo trovi nella scheda Musica, in Palestra.',lv:0,ic:'<circle cx="50" cy="58" r="30" fill="#ff922b" stroke="#1a1440" stroke-width="4"/><ellipse cx="50" cy="44" rx="30" ry="10" fill="#fff3bf" stroke="#1a1440" stroke-width="4"/><path d="M22 14 L46 40 M78 14 L54 40" stroke="#1a1440" stroke-width="6" stroke-linecap="round"/>'},
+ riga:{n:'Leggi in riga',t:'Tante note di fila da leggere come in una vera canzone: scheda Musica, Palestra.',lv:0,ic:'<path d="M6 30H94M6 44H94M6 58H94M6 72H94" stroke="#1a1440" stroke-width="3"/><ellipse cx="24" cy="65" rx="9" ry="7" fill="#ff6b6b"/><ellipse cx="50" cy="51" rx="9" ry="7" fill="#ffe066"/><ellipse cx="76" cy="37" rx="9" ry="7" fill="#69db7c"/>'},
+ scale:{n:'Scale e mappa del manico',t:'In Impara arrivano le Scale per pianoforte e chitarra e la Mappa con tutte le note del manico.',lv:0,ic:'<rect x="8" y="30" width="84" height="40" rx="4" fill="#6b3f1f"/><circle cx="26" cy="42" r="7" fill="#ff6b6b"/><circle cx="50" cy="58" r="7" fill="#69db7c"/><circle cx="74" cy="42" r="7" fill="#748ffc"/>'},
+ metro:{n:'Il metronomo',t:'Un metronomo a pendolo che tiene il tempo, nella scheda Musica, in Palestra. E in Batti il ritmo e nel Compositore puoi scegliere la velocità!',lv:0,ic:'<path d="M28 92 L42 10 L58 10 L72 92Z" fill="#f4a261" stroke="#1a1440" stroke-width="4"/><line x1="50" y1="80" x2="66" y2="20" stroke="#1a1440" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="14" height="10" rx="3" fill="#748ffc"/>'},
+ int:{n:'Sale o scende? e Intervalli',t:'Ascolta due note e scopri come si muovono: scheda Musica, Palestra.',lv:0,ic:'<path d="M20 78 L50 22 L80 78" fill="none" stroke="#748ffc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="78" r="9" fill="#ff6b6b"/><circle cx="50" cy="22" r="9" fill="#69db7c"/><circle cx="80" cy="78" r="9" fill="#ffe066"/>'},
+ accordi:{n:'Accordi nel Compositore',t:'Nel Compositore c’è il pulsante Accordi: sotto la tua melodia suona un accompagnamento tutto da solo!',lv:0,ic:'<rect x="10" y="40" width="80" height="44" rx="4" fill="#fff" stroke="#1a1440" stroke-width="3"/><path d="M26 40 V66 M42 40 V66 M58 40 V66 M74 40 V66" stroke="#1a1440" stroke-width="6"/><rect x="24" y="10" width="52" height="22" rx="11" fill="#ff6b6b"/>'},
+ ton:{n:'Tonalità',t:'Il diesis e il bemolle in chiave: scheda Musica, Palestra.',lv:2,ic:'<path d="M30 20V80M44 16V76M24 42L50 34M24 58L50 50" stroke="#1a1440" stroke-width="6"/><path d="M64 18V78C84 70 86 52 64 56" fill="none" stroke="#1a1440" stroke-width="6"/>'},
+ barre:{n:'Accordi con barré',t:'Nuovo Memory per chitarra con gli accordi più difficili: sceglilo nelle Opzioni.',lv:3,ic:'<rect x="14" y="20" width="72" height="62" fill="#6b3f1f"/><rect x="10" y="30" width="80" height="12" rx="6" fill="#1a1440"/><circle cx="40" cy="60" r="7" fill="#1a1440"/><circle cx="60" cy="60" r="7" fill="#1a1440"/>'}};
+const GDAY=Object.fromEntries(Object.entries(REW2).map(([d,k])=>[k,+d]));
+function GIFTOK(k){return !!FEAT()[k]||Date.now()>=new Date(2027,0,7).getTime()}
+function giveGift(k){const A=ADV();A.feat=A.feat||{};A.feat[k]=true;if(LVc()<GIFTS[k].lv){total+=5;$('#total').textContent=total}saveStats();saveProfiles()}
+function giftHTML(k){const g=GIFTS[k],low=LVc()<g.lv;return `<div class="tip" style="display:flex;gap:10px;align-items:center;text-align:left"><svg viewBox="0 0 100 100" style="width:56px;height:56px;flex:none">${g.ic}</svg><span><b>E c’è un regalo in più: ${g.n}!</b> ${low?`Ti aspetta quando sarai più grande (${LV[g.lv].n}, ${LV[g.lv].age}): intanto +5 stelle!`:g.t} Resta tuo per sempre.</span></div>`}
+const lockTxt=k=>`Regalo del ${GDAY[k]} dicembre nel Calendario dell’Avvento`;
+/* ================= METRONOMO (regalo del 16 dicembre) ================= */
+const MTERMS=[[60,'Largo','lentissimo, come un elefante','🐘'],[76,'Adagio','lento, come una tartaruga','🐢'],[108,'Andante','come camminare','🚶'],[120,'Moderato','a passo svelto','🐕'],[168,'Allegro','come correre','🐇'],[184,'Vivace','velocissimo','🐎'],[999,'Presto','come un ghepardo','🐆']];
+const mTerm=b=>MTERMS.find(t=>b<t[0]);
+const MT={bpm:store.get('mbpm',80),meter:4,on:false,beat:0,next:0,iv:null,side:1,taps:[]};
+function metroStop(){clearInterval(MT.iv);MT.iv=null;MT.on=false}
+function mClick(t,acc){const a=ctx();if(!a||S.muted)return;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=acc?1600:1050;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(acc?.3:.18,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(OUT());o.start(t);o.stop(t+.08)}
+function metroOpen(){metroStop();musView='metro';prepare('musica');metroDraw();metroBar();
+  say(LVc()===0?'Il metronomo batte il tempo come un cuore. Premi Avvia, poi prova a battere le mani con lui!':'Il metronomo tiene il tempo: scegli la velocità e quanti battiti ha ogni battuta. Con “Batti” gli insegni tu la velocità!','hop')}
+function metroDraw(){const lv=LVc(),t=mTerm(MT.bpm),y=40+Math.round((MT.bpm-40)/160*80);
+  $('#mus').innerHTML=`<div class="metro"><svg viewBox="0 0 300 200" class="mpend" role="img" aria-label="Metronomo a pendolo">
+    <path d="M92 190 L128 24 L172 24 L208 190Z" fill="#f4a261" stroke="#1a1440" stroke-width="3"/><rect x="84" y="178" width="132" height="16" rx="5" fill="#e76f51" stroke="#1a1440" stroke-width="3"/>
+    <path d="M108 128 H192" stroke="#1a1440" stroke-width="1.5" stroke-dasharray="3 5" opacity=".5"/>
+    <g id="mArm" style="transform-origin:150px 166px;transform:rotate(0deg)"><line x1="150" y1="166" x2="150" y2="30" stroke="#1a1440" stroke-width="4" stroke-linecap="round"/>
+    <rect x="136" y="${y}" width="28" height="20" rx="5" fill="#748ffc" stroke="#1a1440" stroke-width="2.5"/></g><circle cx="150" cy="166" r="7" fill="#1a1440"/></svg>
+   <div class="mdots">${Array.from({length:MT.meter},(_,i)=>`<span class="mdot ${i===0?'first':''}" id="md${i}"></span>`).join('')}</div>
+   <div class="mtxt">${lv===0?`<span class="mani">${t[3]}</span><b>${t[1]}</b><small>${t[2]}</small>`:`<span class="mbpm">${MT.bpm}</span> <small>battiti al minuto</small><br><b>${t[3]} ${t[1]}</b> <small>${t[2]}</small>`}</div>
+   ${lv===0?'':`<div class="row mrow"><button class="btn" data-act="mMinus" aria-label="Più lento">−</button><input type="range" id="mSl" min="40" max="200" step="1" value="${MT.bpm}" aria-label="Velocità"><button class="btn" data-act="mPlus" aria-label="Più veloce">+</button></div>
+   <div class="sub">Battiti per battuta</div><div class="seg">${[[2,'2 · marcia'],[3,'3 · valzer'],[4,'4 · normale']].map(([v,l])=>`<button data-mm="${v}" class="${MT.meter===v?'on':''}">${l}</button>`).join('')}</div>`}</div>`;
+  const sl=$('#mSl');if(sl)sl.oninput=()=>metroSet(+sl.value,true);
+  document.querySelectorAll('[data-mm]').forEach(b=>b.onclick=()=>{MT.meter=+b.dataset.mm;MT.beat=0;metroDraw()});
+}
+function metroBar(){const lv=LVc();bar.innerHTML=`<span class="row" style="width:100%;justify-content:center;flex-wrap:wrap">${lv===0?'<button class="btn" data-act="mSlow">🐢 Più lento</button>':''}<button class="btn go" data-act="mGo">${MT.on?'Ferma':'Avvia'}</button>${lv===0?'<button class="btn" data-act="mFast">🐇 Più veloce</button>':'<button class="btn" data-act="mTap">Batti</button>'}<button class="btn" data-act="musBack">Indietro</button></span>`}
+function metroSet(b,fromSlider){MT.bpm=Math.max(40,Math.min(200,Math.round(b)));store.set('mbpm',MT.bpm);
+  if(fromSlider){const t=mTerm(MT.bpm),e=document.querySelector('.mtxt');if(e)e.innerHTML=`<span class="mbpm">${MT.bpm}</span> <small>battiti al minuto</small><br><b>${t[3]} ${t[1]}</b> <small>${t[2]}</small>`;const w=document.querySelector('#mArm rect');if(w)w.setAttribute('y',40+Math.round((MT.bpm-40)/160*80))}else metroDraw()}
+function mLight(b){if(musView!=='metro')return;document.querySelectorAll('.mdot').forEach(d=>d.classList.remove('lit'));const d=$('#md'+b);if(d)d.classList.add('lit');
+  MT.side=-MT.side;const arm=$('#mArm');if(arm){arm.style.transition=`transform ${60/MT.bpm}s ease-in-out`;arm.style.transform=`rotate(${MT.side*24}deg)`}}
+function metroLoop(){const a=ctx();if(!a)return;while(MT.next<a.currentTime+.12){const b=MT.beat%MT.meter,w=(MT.next-a.currentTime)*1000;mClick(MT.next,b===0);setTimeout(()=>mLight(b),Math.max(0,w));MT.next+=60/MT.bpm;MT.beat++}}
+ACT.mGo=()=>{const a=ctx();if(!a)return;if(MT.on){metroStop();document.querySelectorAll('.mdot').forEach(d=>d.classList.remove('lit'));const arm=$('#mArm');if(arm)arm.style.transform='rotate(0deg)'}
+  else{MT.on=true;MT.beat=0;MT.next=a.currentTime+.08;MT.iv=setInterval(metroLoop,25)}metroBar()};
+ACT.mMinus=()=>metroSet(MT.bpm-1);ACT.mPlus=()=>metroSet(MT.bpm+1);
+ACT.mSlow=()=>{metroSet(MT.bpm-12);say(`${mTerm(MT.bpm)[3]} ${mTerm(MT.bpm)[1]}: ${mTerm(MT.bpm)[2]}!`)};ACT.mFast=()=>{metroSet(MT.bpm+12);say(`${mTerm(MT.bpm)[3]} ${mTerm(MT.bpm)[1]}: ${mTerm(MT.bpm)[2]}!`)};
+ACT.mTap=()=>{ctx();const t=performance.now();MT.taps=MT.taps.filter(x=>t-x<2500);MT.taps.push(t);mClick(ctx().currentTime,false);
+  if(MT.taps.length>=2){metroSet(60000/((MT.taps[MT.taps.length-1]-MT.taps[0])/(MT.taps.length-1)));say(`Hai battuto a ${MT.bpm}: ${mTerm(MT.bpm)[1]}!`)}else say('Continua a battere a tempo…')};
+ACT.metroOpen=metroOpen;
+/* velocità anche in Batti il ritmo e nel Compositore */
+const tempoBtns=(slow,fast,b)=>GIFTOK('metro')?`<button class="btn" data-act="${slow}" aria-label="Più lento">🐢</button><span class="tlab">${mTerm(b)[1]}</span><button class="btn" data-act="${fast}" aria-label="Più veloce">🐇</button>`:'';
+ACT.rSlow=()=>{if(GY.busy)return;GY.bpm=Math.max(44,GY.bpm-8);ritmoBar();say(`${mTerm(GY.bpm)[1]}: ${mTerm(GY.bpm)[2]}.`)};
+ACT.rFast=()=>{if(GY.busy)return;GY.bpm=Math.min(140,GY.bpm+8);ritmoBar();say(`${mTerm(GY.bpm)[1]}: ${mTerm(GY.bpm)[2]}.`)};
+const CTEMPI=[72,88,104,120,140];
+ACT.cTempo=()=>{const i=CTEMPI.indexOf(CMP.bpm||104);CMP.bpm=CTEMPI[(i+1)%CTEMPI.length];compBar();say(`Velocità: ${mTerm(CMP.bpm)[3]} ${mTerm(CMP.bpm)[1]}, ${mTerm(CMP.bpm)[2]}.`)};
+
+/* ================= PALESTRA (lettura in riga, ritmo, intervalli, tonalità) ================= */
+let GY=null;
+const PADC=pc=>IDX[pc]>=0?(S.colors?COL[IDX[pc]][0]:'#fff'):'#1a1440';
+function gymPad(list,extra=''){
+  bar.innerHTML=`<div class="gpad">${list.map(([v,l,c])=>`<button class="gk" data-gv="${v}" style="--c:${c||'#fff'};${c==='#1a1440'?'color:#fff':''}">${l}</button>`).join('')}</div>${extra}`;
+  bar.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{ctx();if(GY&&GY.onKey)GY.onKey(b.dataset.gv,b)});
+}
+const gFlash=(b,c)=>{if(!b)return;b.classList.add(c);setTimeout(()=>b.classList.remove(c),450)};
+const gBack='<button class="btn" data-act="musBack">Indietro</button>';
+function gEnd(txt,again,star){
+  if(star)addStars(1);say(txt+(star?' Hai vinto una stella! ⭐':''),star?'hop':'');
+  bar.innerHTML=`<span class="row" style="width:100%;justify-content:center"><button class="btn go" data-act="gAgain">Ancora</button>${gBack}</span>`;ACT.gAgain=again;
+}
+function gymOpen(){musView='gym';prepare('musica');GY=null}
+/* --- Lettura in riga --- */
+function rigaStart(){
+  gymOpen();const lv=LVc();let pool=itemsOf(S).map(x=>spell(x));
+  if(isP()){const h=rnd(pool).hand;pool=pool.filter(x=>x.hand===h);clef=h==='sinistra'?'fa':'sol'}else clef=clefFor(null);drawBase();
+  if(pcsOf(pool).size<2){say('Scegli almeno due note in Opzioni per leggere una riga.','sad');bar.innerHTML=gBack;return}
+  const n=Math.max(3,Math.min([3,4,6,8][lv],Math.floor((SW-100)/42)+1)),seq=[];
+  while(seq.length<n){const it=rnd(pool);if(seq.length&&seq[seq.length-1].pc===it.pc&&pcsOf(pool).size>2)continue;seq.push(it)}
+  GY={k:'riga',seq,i:0,err:0,miss:0,t0:Date.now(),onKey:rigaKey};rigaDraw();
+  const semi=pool.some(x=>x.acc),pads=NAT.map(pc=>[pc,NAMES[IDX[pc]],PADC(pc)]);
+  if(semi)[1,3,6,8,10].filter(pc=>pool.some(x=>x.pc===pc)).forEach(pc=>pads.push([pc,pcName(pc),'#1a1440']));
+  gymPad(pads,`<span class="row" style="width:100%;justify-content:space-between"><span id="gInfo">Nota 1 di ${n}</span>${gBack}</span>`);
+  say(lv===0?'Leggi le note una dopo l’altra, da sinistra a destra. La freccia ti dice quale tocca!':'Leggi la riga da sinistra a destra: tocca il nome di ogni nota, senza fermarti!','hop');
+}
+function rigaDraw(){const n=GY.seq.length,sp=n>1?(SW-140)/(n-1):0;
+  draw(()=>GY.seq.map((it,k)=>noteSVG(it.d,100+k*sp,{acc:it.acc,color:colorsOn()||k<GY.i,label:k<GY.i?nm(it):null,arrow:k===GY.i,cls:k===GY.i?'popn':''})).join(''))}
+function rigaKey(v,b){const it=GY.seq[GY.i],lv=LVc();if(!it)return;
+  if(+v===it.pc){sound(it);gFlash(b,'yes');GY.i++;GY.miss=0;
+    if(GY.i>=GY.seq.length){rigaDraw();const t=Math.round((Date.now()-GY.t0)/1000);gEnd(`Riga finita in ${t} secondi${GY.err?` con ${GY.err} ${GY.err===1?'errore':'errori'}`:' senza errori'}!`,rigaStart,GY.err===0);return}
+    rigaDraw();const gi=$('#gInfo');if(gi)gi.textContent=`Nota ${GY.i+1} di ${GY.seq.length}`;return}
+  GY.err++;GY.miss++;gFlash(b,'no');
+  if(lv<=1&&GY.miss>=2){say(`È il ${nm(it)}! Sta ${whereIt(it)}.`,'sad');sound(it);GY.i++;GY.miss=0;if(GY.i>=GY.seq.length){rigaDraw();gEnd('Riga finita! Riprova per farla senza errori.',rigaStart,false)}else rigaDraw();return}
+  say(lv<=1?`Guarda bene: la nota sta ${whereIt(it)}.`:'Ops! Riprova.','sad');
+}
+/* --- Batti il ritmo --- */
+const RC=[[[[1,1]],[[1,2]]],[[[0,1]],[[1,4]]],[[[1,.5],[1,.5]]],[[[1,1.5],[1,.5]],[[0,2]],[[1,.5],[1,.5],[1,1]]]];
+const RNAME={4:'semibreve (4 battiti)',2:'minima (2 battiti)',1:'semiminima (1 battito)',.5:'croma (mezzo battito)',1.5:'semiminima col punto'};
+function rCells(lv){let c=[];for(let i=0;i<=lv;i++)c=c.concat(RC[i]);return c}
+function rGen(lv,one){const cells=rCells(lv),bars=lv===0||one?1:2;let out;
+  for(let tries=0;tries<50;tries++){out=[];for(let m=0;m<bars;m++){let left=4;while(left>0){const ok=cells.filter(c=>c.reduce((s,x)=>s+x[1],0)<=left+1e-9);const c=rnd(ok);c.forEach(x=>out.push([x[0]?71:null,x[1]]));left-=c.reduce((s,x)=>s+x[1],0)}}
+    const hits=out.filter(x=>x[0]!=null).length;if(hits>=3&&out[0][0]!=null&&(!GY||!GY.notes||JSON.stringify(GY.notes)!==JSON.stringify(out)))break}
+  if(!one&&pagesOf(out,4,0,Math.max(380,SW*1.25)).length>1)return rGen(lv,true);
+  return out}
+function rClick(t,acc){const a=ctx();if(!a||S.muted)return;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=acc?1760:1180;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(acc?.14:.08,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(OUT());o.start(t);o.stop(t+.07)}
+function rDrum(t){const a=ctx();if(!a||S.muted)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.7,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(OUT());o.start(t);o.stop(t+.32)}
+function rOnsets(notes){let b=0;const o=[];notes.forEach(([m,d],i)=>{if(m!=null)o.push({i,b});b+=d});return {o,len:b}}
+function ritmoStart(){
+  gymOpen();clef='sol';const lv=LVc();GY={k:'ritmo',lv,notes:null,bpm:[60,68,78,88][lv],busy:false};GY.notes=rGen(lv);ritmoShow(-1);ritmoBar();
+  const used=[...new Set(GY.notes.map(x=>x[1]))].sort((a,b)=>b-a);
+  say(lv<=1?`Ascolta il ritmo, poi tocca il tamburo a tempo! Qui ci sono: ${used.map(d=>RNAME[d]).join(', ')}.`:'Premi “Ascolta”, poi “Tocca tu” e batti il ritmo sul tamburo (o con la barra spaziatrice).','hop');
+}
+function ritmoShow(hl,marks){scoreWindow(GY.notes,4,0,hl,false);if(marks){const pg=pagesOf(GY.notes,4,0,Math.max(380,SW*1.25))[0],r=melodySVG(pg.map(i=>GY.notes[i]),{meter:4,pick:0});
+  const h=marks.map(([i,c])=>`<circle cx="${r.xs[i]}" cy="30" r="11" fill="${c}" stroke="#1a1440" stroke-width="2"/>`).join('');notesG.insertAdjacentHTML('beforeend',h);const p0=paint;paint=()=>p0()+h}}
+function ritmoBar(){bar.innerHTML=`<span class="row" style="width:100%;justify-content:center;flex-wrap:wrap">${tempoBtns('rSlow','rFast',GY.bpm)}<button class="btn" data-act="rListen">Ascolta</button><button class="btn go" data-act="rTap">Tocca tu</button><button class="btn" data-act="rNew">Nuovo ritmo</button>${gBack}</span>`}
+function rCount(T,spb){for(let k=0;k<4;k++){rClick(T+k*spb,k===0);seqT.push(setTimeout(()=>{msg.textContent=k<3?`${k+1}…`:'4… via!'},(T-ctx().currentTime+k*spb)*1000))}}
+ACT.rNew=()=>{if(GY.busy)return;GY.notes=rGen(GY.lv);ritmoShow(-1);say('Ecco un ritmo nuovo!','hop')};
+ACT.rListen=()=>{if(GY.busy)return;const a=ctx();if(!a)return;GY.busy=true;const spb=60/GY.bpm,T=a.currentTime+.15,{o,len}=rOnsets(GY.notes);rCount(T,spb);
+  const P=T+4*spb;o.forEach(({i,b})=>{rDrum(P+b*spb);seqT.push(setTimeout(()=>ritmoShow(i),(P+b*spb-a.currentTime)*1000))});
+  for(let k=0;k<len;k++)rClick(P+k*spb,k%4===0);
+  seqT.push(setTimeout(()=>{GY.busy=false;ritmoShow(-1);say('Ora tocca a te: premi “Tocca tu”!')},(P+len*spb-a.currentTime)*1000+200))};
+ACT.rTap=()=>{if(GY.busy)return;const a=ctx();if(!a)return;GY.busy=true;const spb=60/GY.bpm,T=a.currentTime+.3,{o,len}=rOnsets(GY.notes),P=T+4*spb,taps=[];
+  bar.innerHTML=`<button class="drum" id="drum" aria-label="Tamburo">🥁</button>`;ritmoShow(-1);rCount(T,spb);for(let k=0;k<len;k++)rClick(P+k*spb,k%4===0);
+  const hit=e=>{if(e)e.preventDefault();const t=a.currentTime;rDrum(t);taps.push(t-P);const d=$('#drum');if(d){d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')}};
+  $('#drum').addEventListener('pointerdown',hit);GY.key=e=>{if(e.code==='Space'&&!e.repeat)hit(e)};document.addEventListener('keydown',GY.key);
+  seqT.push(setTimeout(()=>{document.removeEventListener('keydown',GY.key);GY.busy=false;ritmoEval(taps,o,spb)},(P+(len+.6)*spb-a.currentTime)*1000))};
+function ritmoEval(taps,o,spb){
+  const tol=[.5,.42,.34,.27][GY.lv]*spb,used=new Set(),marks=[];let good=0,near=0,early=0,late=0;
+  o.forEach(({i,b})=>{const exp=b*spb;let bj=-1,bd=1e9;taps.forEach((t,j)=>{if(!used.has(j)&&Math.abs(t-exp)<bd){bd=Math.abs(t-exp);bj=j}});
+    if(bj>=0&&bd<=tol){used.add(bj);const dt=taps[bj]-exp;if(bd<=tol*.5){good++;marks.push([i,'#7ddc95'])}else{near++;marks.push([i,'#ffd23f']);dt<0?early++:late++}}else marks.push([i,'#ff6b6b'])});
+  const extra=taps.length-used.size,miss=o.length-good-near,perfect=miss===0&&extra===0&&near<=(GY.lv<=1?1:0);
+  ritmoShow(-1,marks);ritmoBar();
+  let t=`${good+near} su ${o.length} a tempo.`;if(perfect)t='Perfetto! '+t;
+  if(early)t+=` ${early===1?'Una volta':early+' volte'} un po’ in anticipo.`;if(late)t+=` ${late===1?'Una volta':late+' volte'} un po’ in ritardo.`;
+  if(miss)t+=` ${miss===1?'Una nota mancata':miss+' note mancate'} (pallino rosso).`;if(extra)t+=` ${extra===1?'Un colpo in più':extra+' colpi in più'}: sulle pause si sta zitti!`;
+  if(perfect){addStars(1);t+=' Hai vinto una stella! ⭐'}else if(!taps.length)t='Non ho sentito colpi: tocca il tamburo grande quando arriva ogni nota!';
+  say(t,perfect?'hop':'');
+}
+/* --- Intervalli (e “sale o scende” per i più piccoli) --- */
+const INAMES=['','Unisono','Seconda','Terza','Quarta','Quinta','Sesta','Settima','Ottava'];
+function intStart(){gymOpen();clef='sol';drawBase();GY={k:'int',lv:LVc(),r:0,ok:0,N:8,onKey:intKey};intRound();
+  say(GY.lv<=1?'Ascolta e guarda: la seconda nota sale, scende o resta uguale?':'Che intervallo è? Conta le note dalla più bassa alla più alta, comprese tutte e due!','hop')}
+function intRound(){const lv=GY.lv;let d1,d2,harm=false;
+  if(lv<=1){d1=29+Math.floor(Math.random()*6);const r=Math.random();d2=r<.2?d1:d1+(r<.6?1:-1)*(1+Math.floor(Math.random()*(lv?4:3)))}
+  else{const n=2+Math.floor(Math.random()*(lv>=3?7:4));d1=28+Math.floor(Math.random()*(lv>=3?5:7));d2=d1+n-1;if(Math.random()<.5){const t=d1;d1=d2;d2=t}harm=lv>=3&&Math.random()<.5}
+  GY.cur={d1,d2,harm,tries:0};intDraw();intPlay();
+  const pad=lv<=1?[['up','⬆️ Sale','#b2f2bb'],['eq','⏺ Uguale','#fff3b0'],['dn','⬇️ Scende','#ffc9c9']]:INAMES.slice(2,lv>=3?9:6).map((n,i)=>[i+2,n,'#fff']);
+  gymPad(pad,`<span class="row" style="width:100%;justify-content:space-between"><span>Domanda ${GY.r+1} di ${GY.N}</span><span class="row"><button class="btn" data-act="iPlay">Riascolta</button>${gBack}</span></span>`)}
+ACT.iPlay=()=>intPlay();
+function intPlay(){const {d1,d2,harm}=GY.cur,m1=dToMidi(d1),m2=dToMidi(d2);if(harm){piano(m1);piano(m2)}else{piano(m1);piano(m2,.6)}}
+function intDraw(lbl){const {d1,d2,harm}=GY.cur,x=NX();const lo=Math.min(d1,d2),hi=Math.max(d1,d2);
+  draw(()=>harm?noteSVG(lo,x,{color:colorsOn(),label:lbl?NAMES[lo%7]:null})+noteSVG(hi,x+(hi-lo===1?26:0),{color:colorsOn(),label:null}):
+    noteSVG(d1,x-70,{color:colorsOn(),label:lbl?NAMES[d1%7]:null})+noteSVG(d2,x+40,{color:colorsOn(),label:lbl?NAMES[d2%7]:null}))}
+function intKey(v,b){const {d1,d2}=GY.cur,lv=GY.lv;const right=lv<=1?(d2>d1?'up':d2<d1?'dn':'eq'):Math.abs(d2-d1)+1;
+  if(String(v)===String(right)){gFlash(b,'yes');if(!GY.cur.tries)GY.ok++;intDraw(true);
+    const lo=Math.min(d1,d2),hi=Math.max(d1,d2),names=[];for(let d=lo;d<=hi;d++)names.push(NAMES[d%7]);
+    say(lv<=1?(right==='eq'?'Giusto: è la stessa nota!':right==='up'?'Giusto: sale, la seconda nota è più in alto!':'Giusto: scende, la seconda nota è più in basso!'):`Giusto! ${names.join(', ')}: ${names.length} note, è una ${INAMES[names.length].toLowerCase()}.`,'hop');
+    GY.r++;seqT.push(setTimeout(()=>{if(GY&&GY.k==='int'){if(GY.r>=GY.N)gEnd(`Hai indovinato ${GY.ok} su ${GY.N} al primo colpo!`,intStart,GY.ok>=GY.N-1);else intRound()}},1700));return}
+  GY.cur.tries++;gFlash(b,'no');intPlay();
+  say(lv<=1?'Ascolta di nuovo e guarda dove sta la seconda nota: più su o più giù?':'Quasi! Conta righe e spazi: ogni riga e ogni spazio è una nota.','sad')}
+/* --- Tonalità --- */
+const KSIG=[{n:'Sol maggiore',a:1,c:1},{n:'Fa maggiore',a:-1,c:1},{n:'Re maggiore',a:1,c:2},{n:'La maggiore',a:1,c:3},{n:'Si♭ maggiore',a:-1,c:2},{n:'Mi♭ maggiore',a:-1,c:3}];
+const SHK=[3,0,4,1,5,2,6],FLK=[6,2,5,1,4,0,3],SHD=[38,35,39,36,33,37,34],FLD=[34,37,33,36,32,35,31];
+const ksLetters=k=>(k.a>0?SHK:FLK).slice(0,k.c);
+function ksSVG(k){return (k.a>0?SHD:FLD).slice(0,k.c).map((d,i)=>accSVG(k.a,118+i*14,140-10*(d-BOT.sol),'var(--line)')).join('')}
+function tonStart(){gymOpen();clef='sol';drawBase();const lv=LVc(),keys=KSIG.filter(k=>lv>=3||k.c<=2&&k.n!=='Si♭ maggiore');
+  const k=rnd(keys),L=ksLetters(k);GY={k:'ton',key:k,r:0,ok:0,N:8,onKey:tonKey};
+  const pads=NAT.map(pc=>[pc,NAMES[IDX[pc]],PADC(pc)]);L.forEach(l=>{const pc=(NAT[l]+k.a+12)%12;pads.push([pc,NAMES[l]+(k.a>0?'♯':'♭'),'#1a1440'])});GY.pads=pads;
+  say(`${k.n}: in chiave ci ${k.c===1?'è':'sono'} ${k.c} ${k.a>0?(k.c===1?'diesis':'diesis'):(k.c===1?'bemolle':'bemolli')}, su ${L.map(l=>NAMES[l]).join(', ')}. Tutte quelle note diventano ${L.map(l=>NAMES[l]+(k.a>0?'♯':'♭')).join(', ')}, anche se davanti non c’è niente!`,'hop');
+  tonRound(true)}
+function tonRound(first){const k=GY.key,L=ksLetters(k);let d;
+  if(Math.random()<.45){const l=rnd(L),c=[29,30,31,32,33,34,35,36,37,38].filter(x=>x%7===l);d=rnd(c)}else d=29+Math.floor(Math.random()*10);
+  const alt=L.includes(d%7)?k.a:0,m=dToMidi(d)+alt;GY.cur={d,alt,m,pc:m%12,tries:0};tonDraw(false);
+  gymPad(GY.pads,`<span class="row" style="width:100%;justify-content:space-between"><span>${k.n} · nota ${GY.r+1} di ${GY.N}</span>${gBack}</span>`);if(!first)say('Che nota è? Guarda l’armatura!')}
+function tonDraw(show){const c=GY.cur;draw(()=>ksSVG(GY.key)+noteSVG(c.d,NX(),{color:false,label:show?NAMES[c.d%7]+(c.alt>0?'♯':c.alt<0?'♭':''):null,cls:'popn'}))}
+function tonKey(v,b){const c=GY.cur;
+  if(+v===c.pc){gFlash(b,'yes');piano(c.m);if(!c.tries)GY.ok++;tonDraw(true);GY.r++;
+    say(c.alt?`Giusto: è ${NAMES[c.d%7]}${c.alt>0?'♯':'♭'}, per l’armatura!`:'Giusto!','hop');
+    seqT.push(setTimeout(()=>{if(GY&&GY.k==='ton'){if(GY.r>=GY.N)gEnd(`Hai letto ${GY.ok} note su ${GY.N} al primo colpo in ${GY.key.n}!`,tonStart,GY.ok>=GY.N-1);else tonRound()}},1400));return}
+  c.tries++;gFlash(b,'no');
+  const nat=+v===NAT[c.d%7]&&c.alt;say(nat?`Attento all’armatura: il ${NAMES[c.d%7]} qui è ${c.alt>0?'diesis':'bemolle'}!`:'No, guarda bene dove sta la nota.','sad')}
+/* --- schede nella pagina Musica --- */
+function gymCards(){const lv=LVc(),gc=(on,t,sub,act,icon)=>`<button class="mcardx ${on?'':'off'}" ${on?`data-act="${act}"`:'disabled'}><svg viewBox="0 0 100 100">${icon}</svg><span><b>${t}</b><small>${sub}</small></span></button>`;
+  return `<h3>Palestra</h3><p class="note">Esercizi adatti al livello: ${LV[lv].ic} ${LV[lv].n} (${LV[lv].age}). Si cambia in Opzioni.</p><div class="mhub">
+  ${gc(GIFTOK('ritmo'),'Batti il ritmo',!GIFTOK('ritmo')?lockTxt('ritmo'):lv<=1?'Ascolta e batti il tamburo a tempo':'Leggi il ritmo e battilo a tempo','ritmoStart','<circle cx="50" cy="58" r="30" fill="#ff922b" stroke="#1a1440" stroke-width="4"/><ellipse cx="50" cy="44" rx="30" ry="10" fill="#fff3bf" stroke="#1a1440" stroke-width="4"/><path d="M22 14 L46 40 M78 14 L54 40" stroke="#1a1440" stroke-width="6" stroke-linecap="round"/>')}
+  ${gc(GIFTOK('riga'),'Leggi in riga',GIFTOK('riga')?`${[3,4,6,8][lv]} note di fila, come in una canzone`:lockTxt('riga'),'rigaStart','<path d="M6 30H94M6 44H94M6 58H94M6 72H94" stroke="#1a1440" stroke-width="3"/><ellipse cx="24" cy="65" rx="9" ry="7" fill="#ff6b6b"/><ellipse cx="50" cy="51" rx="9" ry="7" fill="#ffe066"/><ellipse cx="76" cy="37" rx="9" ry="7" fill="#69db7c"/>')}
+  ${gc(GIFTOK('int'),lv<=1?'Sale o scende?':'Intervalli',!GIFTOK('int')?lockTxt('int'):lv<=1?'La seconda nota va su o giù?':lv>=3?'Dalla seconda all’ottava, anche sovrapposte':'Seconda, terza, quarta e quinta','intStart','<path d="M20 78 L50 22 L80 78" fill="none" stroke="#748ffc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="78" r="9" fill="#ff6b6b"/><circle cx="50" cy="22" r="9" fill="#69db7c"/><circle cx="80" cy="78" r="9" fill="#ffe066"/>')}
+  ${gc(GIFTOK('metro'),'Metronomo',GIFTOK('metro')?(lv===0?'Il pendolo che batte il tempo':'Tieni il tempo: dal Largo al Presto'):lockTxt('metro'),'metroOpen','<path d="M28 92 L42 10 L58 10 L72 92Z" fill="#f4a261" stroke="#1a1440" stroke-width="4"/><line x1="50" y1="80" x2="66" y2="20" stroke="#1a1440" stroke-width="5" stroke-linecap="round"/><rect x="56" y="38" width="14" height="10" rx="3" fill="#748ffc"/>')}
+  ${gc(lv>=2&&GIFTOK('ton'),'Tonalità',!GIFTOK('ton')?lockTxt('ton'):lv>=2?(lv>=3?'Fino a 3 diesis o 3 bemolli in chiave':'Sol, Fa e Re maggiore: il diesis e il bemolle in chiave'):'Ti aspetta quando sarai più grande (dagli 8 anni)','tonStart','<path d="M30 20V80M44 16V76M24 42L50 34M24 58L50 50" stroke="#1a1440" stroke-width="6"/><path d="M64 18V78C84 70 86 52 64 56" fill="none" stroke="#1a1440" stroke-width="6"/>')}</div>`}
+ACT.ritmoStart=ritmoStart;ACT.rigaStart=rigaStart;ACT.intStart=intStart;ACT.tonStart=tonStart;
+
 /* ================= ARMONIA: accordi, scale, barré ================= */
 const MAJ=[0,2,4,5,7,9,11],MINN=[0,2,3,5,7,8,10];
 const pcNm=(pc,flat)=>IDX[pc]>=0?NAMES[IDX[pc]]:BLACK[pc][flat?1:0];
@@ -1789,7 +2021,7 @@ function accSchedule(notes,bpm,bus){
     for(let k=0;k<Math.ceil(c.len-1e-6);k++){const t=.1+(c.start+k)*spb;if(k%2===0)piano(bass,t,g);else ch.forEach((m,j)=>piano(m,t+j*.012,g))}});
 }
 function compChordLabels(idx){
-  if(!CMP.acc||!CMP.notes.length)return;
+  if(!CMP.acc||!CMP.notes.length||!GIFTOK('accordi'))return;
   const maxW=Math.max(380,SW*1.25),pages=pagesOf(CMP.notes,4,0,maxW);let pi=pages.findIndex(p=>p.includes(idx));if(pi<0)pi=pages.length-1;const pg=pages[pi];
   const r=melodySVG(pg.map(i=>CMP.notes[i]),{meter:4,pick:0}),H=harmonize(CMP.notes),ms=measuresOf(CMP.notes,4,0);
   let h='';ms.forEach((ix,k)=>{const j=pg.indexOf(ix[0]);if(j<0)return;const c=H.chords[k],x=r.xs[j],cc=IDX[c.r]>=0?COL[IDX[c.r]]:['#1a1440','#1a1440'];
@@ -2031,15 +2263,16 @@ setInterval(()=>{if(FAM.code&&document.visibilityState==='visible')famSync()},90
 
 /* ================= navigazione ================= */
 function prepare(m){
+  if(typeof metroStop==='function')metroStop();
   if(typeof stopMel==='function')stopMel();if(!(m==='musica'&&musView==='puz'))PZ=null;
   scoreOn=false;stopNoteT();inBattle=false;rule=RULES.base;clearInterval(timer);running=false;seqT.forEach(clearTimeout);cur=null;qLock=true;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
   $('#optBtn').title='Opzioni · '+summary();
   clef=isP()?'sol':clefFor(null);H=isG()?245:215;NL=isPenta()?sc().w:0;keyStyle=null;drawBase();draw(()=>'');
-  const setup=m==='gara'&&!garaOn,avS=m==='avvento'&&(avView==='cal'||avView==='mission'),avM=m==='avvento'&&avView==='mem',musS=m==='musica'&&(musView==='hub'||musView==='puz');
+  const setup=m==='gara'&&!garaOn,avS=m==='avvento'&&(avView==='cal'||avView==='mission'),avM=m==='avvento'&&avView==='mem',musS=m==='musica'&&(musView==='hub'||musView==='puz'||musView==='metro');
   $('#arena').hidden=m!=='gioca';$('#score').hidden=!(m==='gara'&&garaOn);$('#gara').hidden=!setup;$('#avv').hidden=!avS;$('#mus').hidden=!musS;$('#tray').hidden=!(m==='musica'&&musView==='puz');
   document.body.classList.toggle('xmas',m==='avvento'||(m==='musica'&&SK().xmas));
-  board.hidden=!(m==='memory'||avM);fig.hidden=m==='memory'||setup||avS||avM||musS;$('#main').classList.toggle('mem',m==='memory'||setup||avS||avM||(musS&&musView==='hub'));
+  board.hidden=!(m==='memory'||avM);fig.hidden=m==='memory'||setup||avS||avM||musS;$('#main').classList.toggle('mem',m==='memory'||setup||avS||avM||(musS&&(musView==='hub'||musView==='metro')));
   if(isG())gNeck([]);bar.innerHTML='';setInputs();requestAnimationFrame(layout);
 }
 function setMode(m){
@@ -2066,10 +2299,11 @@ if(!store.get('welcomed',false)){
   <div class="row" style="justify-content:center"><button class="btn go" id="wgo">Iniziamo!</button><button class="btn" id="wskip">Dopo</button></div>`);
     const nmv=$('#wname');nmv.value=S.name||'';nmv.oninput=()=>{S.name=nmv.value.trim().slice(0,20)};
     document.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{S.skin=b.dataset.ws;applySkin();wel()});
-    const fin=save=>{if(!save)S.name='';saveS();store.set('welcomed',true);hideEnd();drawAva();setMode('impara')};
+    const fin=save=>{if(!save)S.name='';saveS();store.set('welcomed',true);hideEnd();drawAva();setMode('impara');showLevelPick(PR)};
     $('#wgo').onclick=()=>fin(true);$('#wskip').onclick=()=>fin(false);nmv.onkeydown=e=>{if(e.key==='Enter')fin(true)};};
   wel();
-}
+}else if(PR.S.lv==null)showLevelPick(PR,null,'Novità: ogni giocatore ha un livello, così giochi e istruzioni sono giusti per la sua età.');
+msg.onclick=()=>speak(msg.textContent,true);
 famInit();
 }
 </script>
