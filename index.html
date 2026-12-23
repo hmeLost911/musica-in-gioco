@@ -549,6 +549,7 @@ const clash=()=>{tone(900,.12,'square',.05);tone(1400,.18,'sawtooth',.03,.05)};
 
 /* ================= pentagramma ================= */
 function drawBase(){
+  if(typeof vicScalaOn==='function'&&vicScalaOn()){$('#base').innerHTML='';staff.setAttribute('viewBox',`0 0 ${SW} ${H}`);staff.setAttribute('aria-label','Scala delle note a gradini');return}
   let h='';for(let k=0;k<5;k++){const y=60+k*20;h+=`<line x1="8" x2="${SW-8}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1.6"/>`}
   h+=`<line x1="9" x2="9" y1="60" y2="140" stroke="var(--line)" stroke-width="2"/><line x1="${SW-9}" x2="${SW-9}" y1="60" y2="140" stroke="var(--line)" stroke-width="2"/>`;
   h+=`<g fill="var(--line)">${CLEF[clef]}</g>`;
@@ -2254,12 +2255,12 @@ function vicStart(){
   gymOpen();const lv=LVc();let pool=itemsOf(S).map(x=>spell(x)).filter(x=>!x.acc);
   if(isP()&&pool.length){const h=rnd(pool).hand;pool=pool.filter(x=>x.hand===h);clef=h==='sinistra'?'fa':'sol'}else clef=clefFor(null);drawBase();
   if(!pool.length){say('Scegli qualche nota senza diesis in Opzioni per questo esercizio.','sad');bar.innerHTML=gBack;return}
-  GY={k:'vic',pool,r:0,ok:0,N:lv===0?5:8,onKey:vicKey,last:null,intro:lv<=1?'Pensa alla scala: Do, Re, Mi, Fa, Sol, La, Si!':'Trova la nota precedente e la successiva.'};vicRound()}
+  GY={k:'vic',view:S.vicView||(lv<=1?'scala':'rigo'),pool,r:0,ok:0,N:lv===0?5:8,onKey:vicKey,last:null,intro:lv<=1?'Pensa alla scala: Do, Re, Mi, Fa, Sol, La, Si!':'Trova la nota precedente e la successiva.'};drawBase();vicRound()}
 function vicRound(){let it;do{it=rnd(GY.pool)}while(GY.pool.length>1&&GY.last&&it.d===GY.last.d);GY.last=it;GY.cur={it,step:0,first:true,miss:0};vicDraw();
-  gymPad(NAT.map(pc=>[pc,NAMES[IDX[pc]],PADC(pc)]),`<span class="row" style="width:100%;justify-content:space-between"><span id="gInfo">Nota ${GY.r+1} di ${GY.N}</span><span class="row"><button class="btn" data-act="vHint">Scala</button>${gBack}</span></span>`);
+  gymPad(NAT.map(pc=>[pc,NAMES[IDX[pc]],PADC(pc)]),`<span class="row" style="width:100%;justify-content:space-between"><span id="gInfo">Nota ${GY.r+1} di ${GY.N}</span><span class="row"><button class="btn" data-act="vView" id="vViewB">${GY.view==='scala'?'🎼 Rigo':'🪜 Scala'}</button><button class="btn" data-act="vHint">♪</button>${gBack}</span></span>`);
   vicAsk()}
 function vicAsk(){const c=GY.cur,n=NAMES[c.it.d%7],intro=GY.intro?GY.intro+' ':'';GY.intro='';say(intro+(c.step===0?`⬅️ Quale nota viene PRIMA del ${n}?`:`➡️ E quale viene DOPO il ${n}?`),intro?'hop':'')}
-function vicDraw(){const c=GY.cur,d=c.it.d,x=NX(),sp=Math.min(90,SW*.2),lv=LVc(),col=colorsOn();
+function vicDraw(){if(GY.view==='scala'){draw(vicScala);return}const c=GY.cur,d=c.it.d,x=NX(),sp=Math.min(90,SW*.2),lv=LVc(),col=colorsOn();
   const ph=(dd,xx)=>{const y=140-10*(dd-BOT[clef]);return lv<=2?`<ellipse cx="${xx}" cy="${y}" rx="14" ry="10" fill="none" stroke="#ff7b38" stroke-width="3" stroke-dasharray="5 4"/><text x="${xx}" y="${y-16}" text-anchor="middle" font-size="18" font-weight="800" fill="#ff7b38">?</text>`:`<text x="${xx}" y="105" text-anchor="middle" font-size="30" font-weight="800" fill="#ff7b38">?</text>`};
   draw(()=>noteSVG(d,x,{color:col,label:null,cls:''})
     +(c.step>0?noteSVG(d-1,x-sp,{color:true,label:NAMES[(d+6)%7]}):ph(d-1,x-sp))
@@ -2275,6 +2276,24 @@ function vicKey(v,b){const c=GY.cur;if(!c||c.step>1)return;const td=c.it.d+(c.st
   if(lv<=1&&c.miss>=2){say(`Era il ${ans}! ${c.step===0?`Prima del ${n} viene il ${ans}`:`Dopo il ${n} viene il ${ans}`}.`,'sad');vicSound(td);c.step++;c.miss=0;vicDraw();
     if(c.step===1)seqT.push(setTimeout(()=>{if(GY&&GY.k==='vic')vicAsk()},1500));else{GY.r++;seqT.push(setTimeout(()=>{if(GY&&GY.k==='vic'){if(GY.r>=GY.N)gEnd(`Hai trovato le vicine giuste al primo colpo ${GY.ok} volte su ${GY.N}!`,vicStart,GY.ok>=GY.N-1);else vicRound()}},1800))}return}
   say(lv<=1?`Non è il ${NAMES[IDX[+v]]}. Canta la scala piano piano: Do, Re, Mi, Fa, Sol, La, Si… cosa c’è ${c.step===0?'prima':'dopo'} del ${n}?`:`No: ${c.step===0?'prima':'dopo'} del ${n} non c’è il ${NAMES[IDX[+v]]}. Riprova!`,'sad')}
+function vicScalaOn(){return mode==='musica'&&musView==='gym'&&GY&&GY.k==='vic'&&GY.view==='scala'}
+/* scala a gradini: due ottave se lo schermo è largo, altrimenti un'ottava con il Si basso e il Do alto */
+function vicSteps(){const c=GY.cur,L=c.it.d%7,wide=fig.clientWidth>=560;
+  if(!wide)return{n:9,first:-1,cs:L+1};
+  const cs=L===0?7:L===6?6:L+(c.it.d>=35?7:0);return{n:15,first:0,cs}}
+function vicScala(){const c=GY.cur,{n,first,cs}=vicSteps(),W=SW-16,w=W/n,x0=8,yb=196,hs=Math.min(14,(yb-80)/n),big=n<10;let h='';
+  if(n===15)h+=`<line x1="${x0+7*w-1}" x2="${x0+7*w-1}" y1="28" y2="${yb+2}" stroke="#c9c2e0" stroke-width="2" stroke-dasharray="3 4"/><text x="${x0+3.5*w}" y="${yb+16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--soft)">1ª ottava</text><text x="${x0+10.5*w}" y="${yb+16}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--soft)">2ª ottava</text>`;
+  for(let k=0;k<n;k++){const L=((first+k)%7+7)%7,x=x0+k*w,y=yb-(k+1)*hs-18,off=k-cs,hi=off===0,show=hi||(off===-1&&c.step>0)||(off===1&&c.step>1),ask=(off===-1&&c.step===0)||(off===1&&c.step===1),edge=n===9&&(k===0||k===8);
+    h+=`<rect data-step="${k}" x="${x+1.5}" y="${y}" width="${w-3}" height="${yb-y}" rx="7" fill="${show?COL[L][0]:edge?'#f7f5fc':'#efebfa'}" stroke="${ask?'#ff7b38':'#1a1440'}" stroke-width="${ask?3.5:1.6}" ${ask?'stroke-dasharray="6 4"':''} ${edge&&!show&&!ask?'opacity=".7"':''}/>`;
+    h+=`<text x="${x+w/2}" y="${y+(big?22:17)}" text-anchor="middle" font-size="${big?(hi?18:15):(hi?14:12)}" font-weight="800" fill="${show?'#1a1440':ask?'#ff7b38':'#b8b0d6'}" pointer-events="none">${show?NAMES[L]:ask?'?':'·'}</text>`;
+    if(hi)h+=`<g transform="translate(${x+w/2},${y-18})" pointer-events="none"><circle r="${big?15:12}" fill="#1a1440"/><circle cx="-4.5" cy="-2" r="2.6" fill="#fff"/><circle cx="4.5" cy="-2" r="2.6" fill="#fff"/><path d="M-5.5 4.5 Q0 9 5.5 4.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`}
+  if(n===9)h+=`<text x="${x0+w/2}" y="${yb+16}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--soft)">basso</text><text x="${x0+8.5*w}" y="${yb+16}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--soft)">alto</text>`;
+  h+=`<text x="10" y="16" font-size="12" font-weight="800" fill="var(--soft)">⬅ più basso</text><text x="${SW-10}" y="16" text-anchor="end" font-size="12" font-weight="800" fill="var(--soft)">più alto ➡</text>`;
+  return h}
+staff.addEventListener('click',e=>{if(!vicScalaOn())return;const r=e.target.closest('[data-step]');if(!r)return;const k=+r.dataset.step,{cs}=vicSteps(),off=k-cs,c=GY.cur;
+  const show=off===0||(off===-1&&c.step>0)||(off===1&&c.step>1);if(show)vicSound(c.it.d+off);else{r.setAttribute('stroke','#ff7b38');setTimeout(()=>vicDraw(),300)}});
+ACT.vView=()=>{if(!GY||GY.k!=='vic')return;GY.view=GY.view==='scala'?'rigo':'scala';S.vicView=GY.view;saveS();drawBase();vicDraw();const b=$('#vViewB');if(b)b.textContent=GY.view==='scala'?'🎼 Rigo':'🪜 Scala';
+  say(GY.view==='scala'?'Ora le note sono gradini di una scala: tocca i gradini colorati per sentirli!':'Ora le note sono sul pentagramma.')};
 ACT.vHint=()=>{const c=GY&&GY.cur;if(!c)return;const k=c.it.d%7;say('La scala: '+NAMES.map((n,i)=>i===k?n.toUpperCase():n).join(' · ')+' · '+NAMES[0]+'… e poi ricomincia!');
   [0,1,2,3,4,5,6,7].forEach(i=>seqT.push(setTimeout(()=>piano(60+[0,2,4,5,7,9,11,12][i]),i*260)))};
 ACT.vicStart=vicStart;
